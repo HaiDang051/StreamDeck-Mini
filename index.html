@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timeline Dial Studio — Bảng điều khiển</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: #f1f5f9;
+      background: linear-gradient(160deg, #0b1120 0%, #111827 55%, #090d16 100%);
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .panel {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .title { margin: 4px 0; font-size: 24px; font-weight: 700; color: #fff; }
+    .sub { margin: 0; font-size: 13px; color: #94a3b8; }
+    .badge-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; background: rgba(56, 189, 248, 0.12); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .status {
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .status.ok {
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    button {
+      cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #1e293b; color: #f8fafc; border-radius: 12px;
+      padding: 9px 14px; font-size: 13px; font-weight: 600;
+    }
+    button:hover { background: #334155; }
+    .btn-connect {
+      background: #34d399; color: #052e16; border-color: #6ee7b7; padding: 10px 16px;
+    }
+    .btn-connect:hover { background: #6ee7b7; }
+    .btn-primary {
+      background: #38bdf8; color: #082f49; border-color: #7dd3fc;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px; }
+    .tab-btn.active { background: #38bdf8; color: #082f49; border-color: #7dd3fc; }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+    select, input[type="number"], input[type="text"] {
+      width: 100%; background: #020617; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; font-size: 13px;
+    }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .os-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .os-btn.active { background: #38bdf8; color: #082f49; border-color: #7dd3fc; }
+    .dir-btn.active { background: #f59e0b; color: #1c1917; border-color: #fcd34d; }
+    .key-row { display: flex; gap: 8px; align-items: center; }
+    .key-char { width: 52px !important; text-align: center; text-transform: uppercase; font-family: monospace; }
+    .guide-box {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.18);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #94a3b8;
+    }
+    .guide-box strong { color: #e2e8f0; }
+    pre {
+      margin: 0; background: #020617; border: 1px solid #1e293b; border-radius: 14px;
+      padding: 14px; height: 220px; overflow-y: auto; font-size: 12px; color: #6ee7b7; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel row-between">
+      <div>
+        <span class="badge-tag">Bảng điều khiển thiết bị</span>
+        <h1 class="title">Timeline Dial Studio</h1>
+        <p class="sub">Tùy chỉnh vòng xoay, chế độ Windows / macOS và phím tắt thao tác nhanh</p>
+      </div>
+      <div class="row-between" style="gap: 10px;">
+        <span id="statusBadge" class="status">● Chưa kết nối</span>
+        <button type="button" id="btnConnect" class="btn-connect">Kết nối thiết bị</button>
+      </div>
+    </div>
+
+    <div class="panel tabs">
+      <button type="button" data-tab="dial" class="tab-btn active">1. Vòng xoay & Độ nhạy</button>
+      <button type="button" data-tab="keys" class="tab-btn">2. Gán phím (K1 – K6)</button>
+      <button type="button" data-tab="logs" class="tab-btn">3. Nhật ký</button>
+    </div>
+
+    <div id="tab-dial" class="panel tab-content" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0; font-size:18px;">Vòng xoay & Hệ điều hành</h2>
+          <p class="sub">Chọn hệ điều hành, chiều xoay, chế độ xoay và độ nhạy phù hợp với tay quay</p>
+        </div>
+        <span id="angleHint" class="badge-tag">~24.6° / nấc</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-between">
+            <label>Hệ điều hành phím tắt (Win / Mac)</label>
+            <span id="osActiveTag" class="badge-tag">Tự động</span>
+          </div>
+          <div class="os-group">
+            <button type="button" data-os="0" class="os-btn active">Tự động</button>
+            <button type="button" data-os="1" class="os-btn">Windows</button>
+            <button type="button" data-os="2" class="os-btn">macOS</button>
+          </div>
+          <select id="webOsMode" class="hidden">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+          <div class="guide-box">
+            <strong>Windows</strong> dùng Ctrl; <strong>macOS</strong> dùng Cmd; <strong>Tự động</strong> theo công tắc trên thiết bị.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <label>Chiều xoay của vòng xoay</label>
+            <span id="dirActiveTag" class="badge-tag">Chiều thường</span>
+          </div>
+          <div class="os-group" style="grid-template-columns: repeat(2, 1fr);">
+            <button type="button" id="btnDirNormal" class="dir-btn active">Chiều thường</button>
+            <button type="button" id="btnDirReverse" class="dir-btn">Đảo chiều xoay</button>
+          </div>
+          <input id="reverseDialVal" type="hidden" value="0" />
+          <div class="guide-box">
+            <strong>Chiều thường:</strong> xoay xuôi tiến/phóng/cuộn xuống. <strong>Đảo chiều xoay:</strong> đổi ngược lại cả 3 chế độ.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="dialMode">Chế độ hoạt động của vòng xoay</label>
+        <select id="dialMode">
+          <option value="0">0 — Tua timeline (Trái / Phải, xoay nhanh giữ Shift)</option>
+          <option value="1">1 — Phóng to / Thu nhỏ (Phím chính + '=' / '-')</option>
+          <option value="2">2 — Cuộn trang / danh sách (Con lăn)</option>
+        </select>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="row-between"><label for="stepsPerTick">Bước / nấc</label><span id="stepsVal">280</span></div>
+          <input id="stepsRange" type="range" min="40" max="1200" step="10" value="280" />
+          <input id="stepsPerTick" type="number" min="40" max="1200" value="280" />
+          <div class="guide-box">
+            <strong>Số nhỏ (40–180):</strong> rất nhạy, xoay nhẹ đã nhích 1 nấc.<br />
+            <strong>Số lớn (350–1200):</strong> đầm tay, xoay rộng mới nhích 1 nấc.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><label for="fastSpeed">Ngưỡng xoay nhanh</label><span id="fastVal">28</span></div>
+          <input id="fastRange" type="range" min="5" max="120" step="1" value="28" />
+          <input id="fastSpeed" type="number" min="5" max="120" value="28" />
+          <div class="guide-box">
+            <strong>Số nhỏ (5–20):</strong> hơi vẩy tay là bật chế độ xoay nhanh.<br />
+            <strong>Số lớn (40–120):</strong> phải xoay thật nhanh mới bật xoay nhanh.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><label for="angleDeadband">Chống rung / nhiễu</label><span id="deadVal">6</span></div>
+          <input id="deadRange" type="range" min="0" max="40" step="1" value="6" />
+          <input id="angleDeadband" type="number" min="0" max="40" value="6" />
+          <div class="guide-box">
+            <strong>Số nhỏ (0–4):</strong> phản hồi sớm nhưng dễ rung nếu đặt lệch tâm.<br />
+            <strong>Số lớn (10–40):</strong> lọc nhiễu mạnh nhưng có thể khựng nhẹ lúc bắt đầu xoay.
+          </div>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <div class="row-between" style="gap:8px;">
+          <button type="button" id="btnPresetSmooth">Cân bằng (280)</button>
+          <button type="button" id="btnPresetFine">Tinh chỉnh (140)</button>
+          <button type="button" id="btnPresetHeavy">Đầm tay (420)</button>
+        </div>
+        <button type="button" id="btnSaveDial" class="btn-primary">Lưu cài đặt vòng xoay</button>
+      </div>
+    </div>
+
+    <div id="tab
